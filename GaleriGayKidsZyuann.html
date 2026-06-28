@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZyuannGaleriVgk</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- RESET & BASE STYLE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0a192f 0%, #0f3460 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. LOADING SCREEN (3 DETIK) --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0a192f;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #00ecff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        .loading-text {
+            margin-top: 20px;
+            color: #00ecff;
+            letter-spacing: 3px;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+        /* --- 2. PAPAN INFORMASI (WELCOME MODAL) --- */
+        #info-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 12, 26, 0.9);
+            display: none; /* Muncul setelah loading */
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+            backdrop-filter: blur(8px);
+        }
+        .modal-box {
+            background: linear-gradient(135deg, #162545 0%, #0f3460 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #00ecff;
+            box-shadow: 0 0 30px rgba(0, 236, 255, 0.3);
+            transform: scale(0.8);
+            animation: popUp 0.5s forwards;
+        }
+        @keyframes popUp { to { transform: scale(1); } }
+        .modal-box h2 {
+            color: #00ecff;
+            margin-bottom: 15px;
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(0, 236, 255, 0.5);
+        }
+        .modal-box p {
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .btn-continue {
+            background: linear-gradient(90deg, #00ecff, #007bb5);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 236, 255, 0.4);
+            transition: 0.3s ease;
+        }
+        .btn-continue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0, 236, 255, 0.6);
+        }
+
+        /* --- 3. MAIN WEB (NUANSA BIRU MEWAH) --- */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(10, 25, 47, 0.8);
+            border-bottom: 1px solid rgba(0, 236, 255, 0.2);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #fff, #00ecff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 236, 255, 0.2);
+        }
+        header p {
+            color: #8892b0;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* --- 5 & 6. FOTO DI KOTAK I (GALLERY GRID) --- */
+        .gallery-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .photo-card {
+            background: #112240;
+            border: 2px solid #1d3557; /* Kotak bingkai */
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        /* FITUR MENARIK: Hover effect zoom & glow bodi kotak */
+        .photo-card:hover {
+            transform: translateY(-10px);
+            border-color: #00ecff;
+            box-shadow: 0 15px 35px rgba(0, 236, 255, 0.2);
+        }
+        .img-wrapper {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .photo-card:hover .img-wrapper img {
+            transform: scale(1.1);
+        }
+
+        /* --- 8. JUDUL FOTO & KONTEN --- */
+        .photo-info {
+            padding: 20px;
+            background: #112240;
+        }
+        .photo-title {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* --- 4. FITUR LIKE --- */
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .like-btn {
+            background: none;
+            border: none;
+            color: #8892b0;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .like-btn.liked {
+            color: #ff3366;
+            text-shadow: 0 0 10px rgba(255, 51, 102, 0.5);
+        }
+        .like-btn i {
+            transition: transform 0.2s ease;
+        }
+        .like-btn:hover i {
+            transform: scale(1.2);
+        }
+
+        /* FITUR MENARIK: Tombol Share */
+        .share-btn {
+            background: none;
+            border: none;
+            color: #00ecff;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* --- FITUR MENARIK: LIGHTBOX (KLIK FOTO UNTUK MEMPERBESAR) --- */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(5px);
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 80%;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0,236,255,0.5);
+            transform: scale(0.9);
+            transition: 0.3s ease;
+        }
+        .lightbox.active img {
+            transform: scale(1);
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .lightbox-close:hover {
+            color: #00ecff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #8892b0;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(0, 236, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+  
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <div class="loading-text">MEMUAT ZYUANNGALERIVGK...</div>
+    </div>
+
+    <div id="info-modal">
+        <div class="modal-box">
+            <h2>Selamat Datang!</h2>
+            <p>Selamat datang di <strong>ZyuannGaleriVgk</strong>. Nikmati koleksi foto Gay bocil/brondong Smp,Sma Secara Premium ( VERSI 29.06.26 )</p>
+            <button class="btn-continue" onclick="closeModal()">Lanjutkan Ke Halaman Web</button>
+        </div>
+    </div>
+
+    <header>
+        <h1>ZyuannGaleriVgk</h1>
+        <p>Koleksi Foto Brondong SMP-SMA Secara Gratis</p>
+    </header>
+
+    <main class="gallery-container">
+        
+        <div class="photo-card">
+            <div class="img-wrapper" onclick="openLightbox('IMG-20260515-WA0405.jpg')">
+                <img src="IMG-20260515-WA0405.jpg" alt="Sd Udah Panjang">
+            </div>
+            <div class="photo-info">
+                <div class="photo-title">1. Masih SD Udah Panjang</div> <div class="card-actions">
+                    <button class="like-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> <span class="like-count">12</span></button>
+                    <button class="share-btn" onclick="shareAlert('Masih Sd Tytyd Nya Panjang')"><i class="fa-regular fa-share-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="photo-card">
+            <div class="img-wrapper" onclick="openLightbox('1782615404449_100.JPG')">
+                <img src="1782615404449_100.JPG" alt="Jumbo Besar">
+            </div>
+            <div class="photo-info">
+                <div class="photo-title">2. Brondong SMA Jumbo </div> <div class="card-actions">
+                    <button class="like-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> <span class="like-count">24</span></button>
+                    <button class="share-btn" onclick="shareAlert('Brondong SMA Jumbo')"><i class="fa-regular fa-share-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="photo-card">
+            <div class="img-wrapper" onclick="openLightbox('1782615207471_100.JPG')">
+                <img src="1782615207471_100.JPG" alt="SMP Ocil Bikin Menggoda">
+            </div>
+            <div class="photo-info">
+                <div class="photo-title">3. Bocil SMP Panjang & Jumbo </div> <div class="card-actions">
+                    <button class="like-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> <span class="like-count">45</span></button>
+                    <button class="share-btn" onclick="shareAlert('Tytyd SMP Panjang ')"><i class="fa-regular fa-share-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="photo-card">
+            <div class="img-wrapper" onclick="openLightbox('Screenshot_2026-06-28-10-16-43-02.jpg')">
+                <img src="Screenshot_2026-06-28-10-16-43-02.jpg" alt="Tytydnya masih kicil">
+            </div>
+            <div class="photo-info">
+                <div class="photo-title">4. Bocil Luar Masih kicik Tytyd Nyq</div> <div class="card-actions">
+                    <button class="like-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> <span class="like-count">19</span></button>
+                    <button class="share-btn" onclick="shareAlert('Bocil masih mungil')"><i class="fa-regular fa-share-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="photo-card">
+            <div class="img-wrapper" onclick="openLightbox('Screenshot_2026-06-28-10-18-06-89.jpg')">
+                <img src="Screenshot_2026-06-28-10-18-06-89.jpg" alt="Pose Hyper">
+            </div>
+            <div class="photo-info">
+                <div class="photo-title">5. Pose Adek Kakak Saling Hyper</div> <div class="card-actions">
+                    <button class="like-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> <span class="like-count">38</span></button>
+                    <button class="share-btn" onclick="shareAlert('Punya kakak hyper sama adiknya')"><i class="fa-regular fa-share-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="lightbox-modal" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightbox-img" src="" alt="Enlarged View">
+    </div>
+
+    <footer>
+        <p>&copy; 2026 ZyuannGaleriVgk. Semua Hak Cipta Dilindungi.</p>
+    </footer>
+
+    <script>
+        // 1. Logika Loading Screen (3 Detik)
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loading-screen');
+                loader.style.opacity = '0';
+                
+                // Tampilkan Papan Informasi setelah loading hilang
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    document.getElementById('info-modal').style.display = 'flex';
+                }, 500);
+
+            }, 3000); // 3000 milidetik = 3 detik
+        });
+
+        // 2. Fungsi Tutup Papan Informasi
+        function closeModal() {
+            document.getElementById('info-modal').style.display = 'none';
+        }
+
+        // 4. Fitur Interaktif Like
+        function toggleLike(button) {
+            const icon = button.querySelector('i');
+            const countSpan = button.querySelector('.like-count');
+            let currentCount = parseInt(countSpan.innerText);
+
+            button.classList.toggle('liked');
+
+            if (button.classList.contains('liked')) {
+                icon.classList.replace('fa-regular', 'fa-solid');
+                countSpan.innerText = currentCount + 1;
+            } else {
+                icon.classList.replace('fa-solid', 'fa-regular');
+                countSpan.innerText = currentCount - 1;
+            }
+        }
+
+        // 7, 9, 10, 11: FITUR MENARIK - Lightbox (Perbesar Foto)
+        function openLightbox(imgSrc) {
+            const lightbox = document.getElementById('lightbox-modal');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = imgSrc;
+            lightbox.style.display = 'flex';
+            setTimeout(() => {
+                lightbox.classList.add('active');
+            }, 10);
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox-modal');
+            lightbox.classList.remove('active');
+            setTimeout(() => {
+                lightbox.style.display = 'none';
+            }, 300);
+        }
+
+        // FITUR MENARIK Tambahan: Tombol Share Simulasi
+        function shareAlert(title) {
+            alert(`🔗 Tautan untuk "${title}" berhasil disalin! Bagikan ke teman-temanmu.`);
+        }
+    </script>
+</body>
+</html>
